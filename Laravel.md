@@ -2,7 +2,7 @@
 
 Guía de pasos a seguir para tener el proyecto a punto para el desarrollo. También incluye pasos básicos para la realización del proyecto.
 
-*Laravel 7*
+*Laravel 8.6*
 
 ## Requisitos 📝
 
@@ -86,7 +86,20 @@ Algunos comandos que podemos hacer dentro de la carpeta `Homestead` son:
 
 ## MySQL
 
-En caso de olvidar la contraseña, se puede restaurar introduciendo:
+Para conectar la BD a Laravel hay que configurar el fichero `.env`.
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=190.0.0.1
+DB_PORT=4008
+DB_DATABASE=testProject
+DB_USERNAME=root
+DB_PASSWORD=secure
+```
+
+Posteriormente, ejecutamos `php artisan migrate`.
+
+⚠ En caso de olvidar la contraseña, se puede restaurar introduciendo:
 
 ```bash
 mysql -u root
@@ -97,6 +110,15 @@ FLUSH PRIVILEGES;
 ALTER USER 'root'@'localhost' IDENTIFIED BY 'new_password';
 ```
 
+## Rutas
+Las rutas para `web.php` han cambiado ligeramente en esta versión.
+
+```php
+use App\Http\Controllers\ProductoController;
+
+Route::get('/', [ProductoController::class, 'index']);
+```
+
 ## SCSS
 
 El uso de SASS requiere de librerías para _compilarlo y convertirlo en CSS_. Para ello es necesario instalar `node.js` en nuestro proyecto. *Ejecutando en powershell (o terminal windows)*
@@ -105,7 +127,13 @@ El uso de SASS requiere de librerías para _compilarlo y convertirlo en CSS_. Pa
 npm install
 ```
 
-Ahora tendremos que crear nuestros `.scss` en `/resources/sass`. Para compilarlo tendremos que hacer:
+Ahora tendremos que crear nuestros `.scss` en `/resources/sass`. Una vez añadido tenemos que añadir la siguiente linea en `webpack.mix.js` *(en caso de querer otro scss diferente a `app.scss`*:
+
+```javascript
+.sass('resources/sass/welcome.scss', 'public/css')
+```
+
+Para compilarlo tendremos que hacer:
 
 ```batch
 npm run dev
