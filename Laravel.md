@@ -216,3 +216,77 @@ Y migramos a la base de datos:
 ```batch
 php artisan migrate
 ```
+
+## Operaciones en BD
+
+- Para editar un elemento en la base de datos podemos hacer:
+
+```php
+public function edit($id)
+    {
+        //
+        $producto = Producto::query()->findOrFail($id);
+        return View('edit', compact('producto'));
+    }
+```
+
+- Para actualizarlo:
+
+```php
+public function update(Request $request, $id)
+    {
+        $producto = Producto::findOrFail($id);
+        $producto->nombre = $request->nombre;
+        $producto->descripcion = $request->descripcion;
+        $producto->precio = $request->precio;
+        $producto->save();
+        return redirect('/') -> with('msg', $producto->nombre . ' se ha actualizado correctamente');
+    }
+```
+
+- Para eliminarlo:
+
+```php
+public function destroy($id)
+    {
+        $producto = Producto::query()->findOrFail($id);
+        $producto->delete();
+        return redirect('/') -> with('msg', $producto->nombre . ' se ha borrado correctamente');
+    }
+```
+
+- Para guardar un nuevo elemento:
+
+```php
+public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'nombre' => 'required',
+            'descripcion' => 'required',
+            'precio' => 'required'
+        ]);
+
+        if($validator->fails()){
+            return redirect('/add')
+                -> withErrors($validator)
+                -> withInput();
+        }
+
+        $producto = new Producto;
+        $producto -> nombre = $request->nombre;
+        $producto -> descripcion = $request->descripcion;
+        $producto -> precio = $request->precio;
+        $producto->save();
+        return redirect('/')->with('msg', 'Se ha creado ' . $producto->nombre . ' correctamente');
+    }
+```
+
+- Para mostrar todos:
+
+```php
+public function index()
+    {
+        $productos = Producto::all();
+        return view('welcome', compact('productos'));
+    }
+```
